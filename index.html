@@ -157,6 +157,30 @@ body{overflow:auto;overflow-x:hidden}
 .mk.ge{color:var(--amber-text,var(--amber));border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 .mk.neu{color:var(--teal-text,var(--teal));border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
 .mk.ent{color:var(--rot);border-color:color-mix(in srgb,var(--rot) 45%,transparent)}
+/* Kette des Issues: L4, Rahmen, Datenblatt, Wirkkette (seit 20.12.2026) */
+.kette{margin:-6px 0 14px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.kette .z{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.kette .z>b:first-child{font:600 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);min-width:92px}
+.kette .warn{color:var(--amber-text,var(--amber))}
+.kette code,.fn-kette code{font:500 12px var(--mono)}
+.fn-kette{margin:-4px 0 12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.fk-l4{padding:8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--info,#7FA9F5) 45%,transparent);background:color-mix(in srgb,var(--info,#7FA9F5) 8%,transparent)}
+.fk-l4 .id{font:600 12px var(--mono);color:var(--info,#7FA9F5);margin-right:8px}
+.fk-l4 small{display:block;color:var(--text-3);font-size:12px}
+.fk-l4 .tg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.fk-tag{font:500 11.5px var(--mono);padding:1px 7px;border-radius:100px;border:1px solid var(--line);color:var(--text-2)}
+.fk-tag.ok{color:var(--teal-text,var(--teal));border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+.fk-tag.fehlt{color:var(--rot);border-color:color-mix(in srgb,var(--rot) 45%,transparent)}
+.fk-lnk{all:unset;cursor:pointer;font-size:12px;color:var(--info,#7FA9F5);text-decoration:underline;margin-left:6px}
+.fk-rahmen{color:var(--text-2)}
+.fk-rahmen b{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-right:6px}
+.fk-db summary{cursor:pointer;color:var(--text-2)}
+.fk-db table{border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.fk-db td,.fk-db th{padding:3px 10px 3px 0;text-align:left;border-bottom:1px solid var(--line)}
+.fk-db th{font:600 11px var(--mono);color:var(--text-3)}
+.mk.l4{color:var(--info,#7FA9F5);border-color:color-mix(in srgb,var(--info,#7FA9F5) 45%,transparent)}
+.mk.wk{color:var(--text-2);border-style:dashed}
+.bk.l4 rect{stroke:var(--info,#7FA9F5)!important;stroke-width:2.6!important}
 .arbeit{min-width:0;padding:14px 16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .kopf{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .kopf h2{font:700 17px/1.2 var(--mono);word-break:break-all}
@@ -351,6 +375,7 @@ table.pruef td.n{font-family:var(--mono)}
   </section>
   <p class="stand" id="stand"></p>
   <p class="stand auftrag" id="auftragZeile" hidden></p>
+  <div class="kette" id="kette" hidden></div>
 
   <div class="werk">
     <aside class="seite">
@@ -367,6 +392,7 @@ table.pruef td.n{font-family:var(--mono)}
           <button type="button" data-r="pavast">PaVaSt</button>
         </nav>
       </div>
+      <div class="fn-kette" id="fnKette" hidden></div>
 
       <div class="ansicht an" id="v-bild">
         <div class="leiste">
@@ -1715,6 +1741,8 @@ function speichern(){
       const geaendert = alleFunktionen().filter(f => f.status !== 'gleich');
       localStorage.setItem(LS_KOPIE, JSON.stringify({ app:'werkbank-funktionsentwurf', version:1, updated:new Date().toISOString(),
         dateien:S.b.length, funktionen:alleFunktionen().length, geaendert:geaendert.map(f => ({ datei:f.datei, name:f.name, status:f.status })),
+        /* Seit 20.12.2026: welche L4 des aktiven Issues in welcher geänderten Funktion umgesetzt sind */
+        umsetzung:(() => { const d = keLesen(); return d.l4.filter(r => r.fn).map(r => { const g = geaendert.find(f => f.name === keN(r.fn)); return g ? { l4:r.id, fn:g.name, datei:g.datei, status:g.status } : null; }).filter(Boolean); })(),
         /* aktiver Auftrag (KapazitätenPlaner/Kontor) – der Planer zeigt damit die Rückmeldung an SWE.3 */
         auftrag:(window.WBAblage && WBAblage.aktiv() && WBAblage.aktiv().id) || '' }));
     } catch (e) {}
@@ -1759,7 +1787,9 @@ function zListe(){
     if (f.datei !== akt){ akt = f.datei; h += `<div class="datei">${esc(f.datei)}</div>`; }
     const an = S.wahl && S.wahl.datei === f.datei && S.wahl.fn === f.name;
     const mk = f.status === 'geaendert' ? '<i class="mk ge">geändert</i>' : f.status === 'neu' ? '<i class="mk neu">neu</i>' : f.status === 'entfallen' ? '<i class="mk ent">entfällt</i>' : '';
-    h += `<button type="button" class="${an ? 'an' : ''}" data-d="${esc(f.datei)}" data-f="${esc(f.name)}"><span>${esc(f.name)}()</span>${mk}</button>`;
+    const kz = KE.d ? keFn(f.name) : [], wk = KE.d && KE.d.wk && KE.d.wk.fn.includes(f.name);
+    const mk2 = (kz.length ? `<i class="mk l4" title="${esc(kz.map(r => r.id).join(', '))}">L4</i>` : '') + (wk ? '<i class="mk wk" title="Laut Wirkkette betroffen">WK</i>' : '');
+    h += `<button type="button" class="${an ? 'an' : ''}" data-d="${esc(f.datei)}" data-f="${esc(f.name)}"><span>${esc(f.name)}()</span>${mk}${mk2}</button>`;
   });
   $('#fnListe').innerHTML = h || `<p class="hinweis" style="margin:10px 4px">${L.length ? 'Keine Funktion passt.' : 'Noch keine C-Dateien.'}</p>`;
   $$('#fnListe button').forEach(b => b.onclick = () => { S.wahl = { datei:b.dataset.d, fn:b.dataset.f }; UI.auto = true; speichern(); zAlles(); });
@@ -1825,7 +1855,8 @@ function zeichne(G, st, titel){
         (n.k === 'ruf' ? `<rect x="${p.x + 4}" y="${p.y + 4}" width="${p.w - 8}" height="${p.h - 8}" rx="4" style="fill:none"/>` : '') +
         `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + 4}" text-anchor="middle">${t}</text>`;
     }
-    bloecke.push(`<g class="bk ${n.k} ${s}"><title>${tip}</title>${form}</g>`);
+    const hi = KE.hi && KE.hi.has(n.label) && ['ein', 'aus', 'param', 'arg'].includes(n.k) ? ' l4' : '';
+    bloecke.push(`<g class="bk ${n.k} ${s}${hi}"><title>${tip}</title>${form}</g>`);
   });
   if (UI.auto){ const verf = Math.max(200, ($('#bild').clientWidth || 800) - 6); UI.zoom = Math.max(0.6, Math.min(1, verf / W)); }
   const z = UI.zoom;
@@ -2053,6 +2084,87 @@ function waehleErste(){
   const f = L.find(x => x.status !== 'gleich') || L[0]; S.wahl = f ? { datei:f.datei, fn:f.name } : null;
 }
 
+
+/* ───── Kette des Issues (seit 20.12.2026, Maik) ─────
+   Liest die L4 des aktiven Issues (Lesekopie Anforderungsbuch), den Rahmen jeder Funktion und die
+   Herkunft der Signale (Lesekopie Schaltplan), die Datenblätter der Signalgruppen und das Ergebnis
+   der Wirkkette (wb-wirkkette-ergebnis). Zeigt, welcher Code fehlt, und je Funktion ihre L4. */
+const KE = { d:null, hi:new Set() };
+const keN = s => String(s || '').replace(/\(\)$/, '').trim();
+function keLesen(){
+  const j = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const a = window.WBAblage && WBAblage.aktiv(), ab = j('wb-anforderungsbuch-data'), sp = j('wb-schaltplan-data');
+  let wk = j('wb-wirkkette-ergebnis');
+  const iid = (a && a.id) || '';
+  if (!wk || !Array.isArray(wk.fn) || (wk.beispiel && !S.beispiel) || (wk.auftrag && iid && wk.auftrag !== iid)) wk = null;
+  const reqs = iid && ab && ab.auftraege && ab.auftraege[iid] ? ab.auftraege[iid].reqs || [] : [];
+  const prod = new Map(), les = new Map(), add = (M, m, v) => { if (!M.has(m)) M.set(m, new Set()); M.get(m).add(v); };
+  ((sp && sp.comps) || []).forEach(c => (c.procs || []).forEach(p => { (p.W || []).forEach(m => add(prod, m, c.cl || c.n)); (p.R || []).forEach(m => add(les, m, c.cl || c.n)); }));
+  return { iid, titel:(a && a.titel) || '', reqs, l4:reqs.filter(r => r.ebene === 4), byId:new Map(reqs.map(r => [r.id, r])),
+    ifs:(ab && ab.interfaces) || [], sp, spFn:(sp && sp.funktionen) || {}, prod, les, wk };
+}
+function keFn(name){ return KE.d ? KE.d.l4.filter(r => keN(r.fn) === name) : []; }
+function keGeladen(){ return new Set(alleFunktionen().map(f => f.name)); }
+function keWo(fn){ const x = KE.d && KE.d.spFn[fn]; return x ? 'liegt in FC ' + x.fc + (x.d ? ' · ' + basis(x.d) : '') : 'nicht im Schaltplan – neue Funktion?'; }
+function zKette(){
+  const el = $('#kette'), d = KE.d; if (!el) return;
+  if (!d || !d.iid) { el.hidden = true; return; }
+  const da = keGeladen(), mitFn = d.l4.filter(r => keN(r.fn)), fehlt = mitFn.filter(r => !da.has(keN(r.fn))), ohne = d.l4.length - mitFn.length;
+  const z = [];
+  if (!d.reqs.length) z.push(`<div class="z"><b>Anforderungen</b><span>Für ${esc(d.iid)} gibt es im Anforderungsbuch noch keine L2–L4.</span><button type="button" class="fk-lnk" data-ke-anf>Anforderungsbuch öffnen</button></div>`);
+  else {
+    z.push(`<div class="z"><b>L4 des Issues</b><span>${d.l4.length ? d.l4.length + ' L4' + (mitFn.length ? ', ' + (mitFn.length - fehlt.length) + ' davon im geladenen Code' : '') + (ohne ? `, <span class="warn">${ohne} ohne Funktion</span>` : '') : 'noch keine L4 – erst im Anforderungsbuch anlegen'}</span></div>`);
+    if (fehlt.length) z.push(`<div class="z"><b class="warn">Code fehlt</b><span>${fehlt.map(r => `<code>${esc(keN(r.fn))}()</code> <span class="hinweis" style="margin:0">${esc(r.id)} · ${esc(keWo(keN(r.fn)))}</span>`).join('<br>')}</span>${sperre ? '' : '<button type="button" class="btn klein" data-ke-laden>' + (S.a.length && !S.beispiel ? 'Dateien dazuladen' : 'Original laden') + '</button>'}</div>`);
+  }
+  if (d.wk) { const fe = d.wk.fn.filter(n => !da.has(n));
+    z.push(`<div class="z"><b>Wirkkette</b><span>${d.wk.richtung === 'back' ? 'rückwärts' : 'vorwärts'} ab <code>${esc(d.wk.punkt || d.wk.groesse)}</code>: ${d.wk.fn.length} Funktion${d.wk.fn.length === 1 ? '' : 'en'} betroffen${fe.length ? `, <span class="warn">${fe.length} davon nicht geladen</span> (${fe.slice(0, 6).map(n => `<code>${esc(n)}()</code>`).join(', ')}${fe.length > 6 ? ' …' : ''})` : ''}</span></div>`); }
+  el.innerHTML = z.join(''); el.hidden = false;
+  const l = $('[data-ke-laden]', el); if (l) l.onclick = () => (S.a.length && !S.beispiel ? $('#ladeB') : $('#ladeA')).click();
+  const o = $('[data-ke-anf]', el); if (o) o.onclick = () => keOeffnen('anforderungsbuch', 'auftraege');
+}
+function keIo(){
+  const g = graphen(); const G = g && (g.GB || g.GA); const R = new Set(), W = new Set();
+  if (G) G.knoten.forEach(n => { if (n.k === 'ein' || n.k === 'param') R.add(n.label); if (n.k === 'aus') W.add(n.label); });
+  return { R, W };
+}
+function zFnKette(f){
+  const el = $('#fnKette'), d = KE.d; if (!el) return;
+  if (!f || !d || (!d.iid && !d.sp)) { el.hidden = true; el.innerHTML = ''; return; }
+  const L = keFn(f.name), io = keIo(), spf = d.spFn[f.name], h = [];
+  L.forEach(r => { const l3 = d.byId.get(r.eltern);
+    const tags = (r.sig || []).map(m => { const ok = io.R.has(m) || io.W.has(m) || (spf && ((spf.R || []).includes(m) || (spf.W || []).includes(m)));
+      return `<span class="fk-tag ${ok ? 'ok' : 'fehlt'}" title="${ok ? 'Die Funktion liest oder schreibt dieses Signal' : 'Die Funktion liest und schreibt dieses Signal nicht'}">${esc(m)}${ok ? '' : ' · nicht in der Funktion'}</span>`; }).join('');
+    h.push(`<div class="fk-l4"><span class="id">${esc(r.id)}</span>${esc(r.t)}${l3 ? `<small>unter ${esc(l3.id)}: ${esc(String(l3.t || '').slice(0, 120))}</small>` : ''}
+      <div class="tg">${tags}<button type="button" class="fk-lnk" data-ke-zeige="${esc(r.id)}">im Anforderungsbuch</button><button type="button" class="fk-lnk" data-ke-sp="${esc(r.id)}">im Schaltplan</button></div></div>`); });
+  if (d.wk && d.wk.fn.includes(f.name)) h.push(`<div class="fk-rahmen"><b>Wirkkette</b>betroffen ${d.wk.richtung === 'back' ? 'rückwärts' : 'vorwärts'} ab <code>${esc(d.wk.punkt || d.wk.groesse)}</code></div>`);
+  /* Rahmen: Raster, Aufrufer, woher die Eingänge kommen, wohin die Ausgänge gehen */
+  if (d.sp) {
+    const cl = spf ? spf.cl : '', R = [...new Set([...io.R, ...((spf && spf.R) || [])])].sort(), W = [...new Set([...io.W, ...((spf && spf.W) || [])])].sort();
+    const her = m => { const v = [...(d.prod.get(m) || [])].filter(x => x !== cl); return v.length ? ' ← ' + v.join(', ') : ''; };
+    const hin = m => { const v = [...(d.les.get(m) || [])].filter(x => x !== cl); return v.length ? ' → ' + v.join(', ') : ''; };
+    const teile = [];
+    if (spf) teile.push(`FC ${esc(spf.fc)}${cl ? ' · Cluster ' + esc(cl) : ''}${spf.r && spf.r.length ? ' · Raster ' + esc(spf.r.join(', ')) : ''}${spf.von && spf.von.length ? ' · aufgerufen von ' + spf.von.map(x => `<code>${esc(x)}()</code>`).join(', ') : ''}`);
+    const ein = R.filter(m => her(m)), aus = W.filter(m => hin(m));
+    if (ein.length) teile.push('Eingänge ' + ein.slice(0, 8).map(m => `<code>${esc(m)}</code>${esc(her(m))}`).join(', ') + (ein.length > 8 ? ' …' : ''));
+    if (aus.length) teile.push('Ausgänge ' + aus.slice(0, 8).map(m => `<code>${esc(m)}</code>${esc(hin(m))}`).join(', ') + (aus.length > 8 ? ' …' : ''));
+    if (teile.length) h.push(`<div class="fk-rahmen"><b>Rahmen</b>${teile.join(' · ')}</div>`);
+    /* Datenblatt der Signale aus den Signalgruppen */
+    const db = [...new Set([...R, ...W])].map(m => ({ m, f:d.ifs.find(g => (g.signale || []).includes(m)) })).filter(x => x.f);
+    if (db.length) h.push(`<details class="fk-db"><summary>Datenblatt · ${db.length} Signal${db.length === 1 ? '' : 'e'} in Signalgruppen</summary><table><tr><th>Signal</th><th>Gruppe</th><th>Einheit</th><th>Bereich</th><th>Raster</th><th>Ersatzwert</th></tr>${db.map(({ m, f }) =>
+      `<tr><td><code>${esc(m)}</code></td><td>${esc(f.id + ' · ' + f.name)}</td><td>${esc(f.einheit || '–')}</td><td>${esc(f.min || f.max ? (f.min || '…') + ' bis ' + (f.max || '…') : '–')}</td><td>${esc(f.raster || '–')}</td><td>${esc(f.ersatz || '–')}</td></tr>`).join('')}</table></details>`);
+  }
+  el.innerHTML = h.join(''); el.hidden = !h.length;
+  $$('[data-ke-zeige]', el).forEach(b => b.onclick = () => { try { localStorage.setItem('wb-anf-zeige', JSON.stringify({ id:b.dataset.keZeige, auftrag:d.iid, zeit:Date.now() })); } catch (e) {} keOeffnen('anforderungsbuch', 'auftraege'); });
+  $$('[data-ke-sp]', el).forEach(b => b.onclick = () => { const r = d.byId.get(b.dataset.keSp), l3 = r && d.byId.get(r.eltern);
+    try { localStorage.setItem('sp-rq-zeige', JSON.stringify({ id:r.id, e:4, cl:r.cl || (l3 && l3.cl) || (spf && spf.cl) || '', fn:keN(r.fn), zeit:Date.now() })); localStorage.setItem('ap-tab', 'req'); } catch (e) {}
+    keOeffnen('schaltplan', 'req'); });
+}
+function keOeffnen(id, tab){
+  if (window.parent && window.parent !== window) { try { window.parent.postMessage({ typ:'wb-oeffnen', id, tab }, location.origin); return; } catch (e) {} }
+  window.open(id === 'schaltplan' ? '../Schaltplan/' : '../Anforderungsbuch/#' + tab, '_blank');
+}
+window.addEventListener('storage', e => { if (['wb-anforderungsbuch-data', 'wb-schaltplan-data', 'wb-wirkkette-ergebnis', 'wb-aktiver-auftrag'].includes(e.key)) { zAlles(); if (e.key !== 'wb-schaltplan-data') speichern(); } });
+
 /* ───── Gesamtbild ───── */
 function leerHinweis(){
   return `<div class="leer"><b>Noch keine Funktion.</b><br>Original laden (C und PaVaSt einer Komponente), dann die Funktion hier bearbeiten oder einen zweiten Stand als Änderung laden.<br>
@@ -2065,8 +2177,10 @@ function zAlles(){
     laden:() => $('#ladeA').click(),
     leeren:() => { S = { a:[], b:[], wahl:null, beispiel:false }; zAlles(); }
   });
-  zListe();
+  KE.d = keLesen();
   const f = S.wahl && alleFunktionen().find(x => x.datei === S.wahl.datei && x.name === S.wahl.fn);
+  KE.hi = new Set(f ? keFn(f.name).flatMap(r => r.sig || []) : []);
+  zListe(); zKette(); zFnKette(f);
   $('#fnName').textContent = f ? f.name + '()' : 'Keine Funktion gewählt';
   $('#fnDatei').textContent = f ? f.datei + ' · Zeile ' + f.zeile + (f.status !== 'gleich' ? ' · ' + ({ geaendert:'geändert', neu:'neu', entfallen:'entfällt' })[f.status] : '') : '';
   const n = geaenderteDateien().length;
