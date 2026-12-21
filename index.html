@@ -178,6 +178,7 @@ body{overflow:auto;overflow-x:hidden}
 .fk-db table{border-collapse:collapse;margin-top:6px;font-size:12.5px}
 .fk-db td,.fk-db th{padding:3px 10px 3px 0;text-align:left;border-bottom:1px solid var(--line)}
 .fk-db th{font:600 11px var(--mono);color:var(--text-3)}
+.fk-zu{margin:2px 0 4px}.fk-zu select{font:inherit;font-size:12.5px;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:inherit;max-width:100%}
 .mk.l4{color:var(--info,#7FA9F5);border-color:color-mix(in srgb,var(--info,#7FA9F5) 45%,transparent)}
 .mk.wk{color:var(--text-2);border-style:dashed}
 .bk.l4 rect{stroke:var(--info,#7FA9F5)!important;stroke-width:2.6!important}
@@ -2103,6 +2104,7 @@ function keLesen(){
   return { iid, titel:(a && a.titel) || '', reqs, l4:reqs.filter(r => r.ebene === 4), byId:new Map(reqs.map(r => [r.id, r])),
     ifs:(ab && ab.interfaces) || [], sp, spFn:(sp && sp.funktionen) || {}, prod, les, wk };
 }
+function keDarf(){ return !sperre && !S.beispiel; }
 function keFn(name){ return KE.d ? KE.d.l4.filter(r => keN(r.fn) === name) : []; }
 function keGeladen(){ return new Set(alleFunktionen().map(f => f.name)); }
 function keWo(fn){ const x = KE.d && KE.d.spFn[fn]; return x ? 'liegt in FC ' + x.fc + (x.d ? ' · ' + basis(x.d) : '') : 'nicht im Schaltplan – neue Funktion?'; }
@@ -2135,7 +2137,10 @@ function zFnKette(f){
     const tags = (r.sig || []).map(m => { const ok = io.R.has(m) || io.W.has(m) || (spf && ((spf.R || []).includes(m) || (spf.W || []).includes(m)));
       return `<span class="fk-tag ${ok ? 'ok' : 'fehlt'}" title="${ok ? 'Die Funktion liest oder schreibt dieses Signal' : 'Die Funktion liest und schreibt dieses Signal nicht'}">${esc(m)}${ok ? '' : ' · nicht in der Funktion'}</span>`; }).join('');
     h.push(`<div class="fk-l4"><span class="id">${esc(r.id)}</span>${esc(r.t)}${l3 ? `<small>unter ${esc(l3.id)}: ${esc(String(l3.t || '').slice(0, 120))}</small>` : ''}
-      <div class="tg">${tags}<button type="button" class="fk-lnk" data-ke-zeige="${esc(r.id)}">im Anforderungsbuch</button><button type="button" class="fk-lnk" data-ke-sp="${esc(r.id)}">im Schaltplan</button></div></div>`); });
+      <div class="tg">${tags}<button type="button" class="fk-lnk" data-ke-zeige="${esc(r.id)}">im Anforderungsbuch</button><button type="button" class="fk-lnk" data-ke-sp="${esc(r.id)}">im Schaltplan</button>${keDarf() ? `<button type="button" class="fk-lnk" data-ke-los="${esc(r.id)}" title="Funktions-Tag dieser L4 entfernen">lösen</button>` : ''}</div></div>`); });
+  /* L4 zuordnen (seit 21.12.2026): Funktions-Tag einer L4 des Issues auf diese Funktion setzen */
+  const kand = d.iid && keDarf() ? d.l4.filter(r => keN(r.fn) !== f.name).sort((x, y) => (keN(x.fn) ? 1 : 0) - (keN(y.fn) ? 1 : 0)) : [];
+  if (kand.length) h.push(`<div class="fk-zu"><select data-ke-zu aria-label="L4 dieser Funktion zuordnen"><option value="">${L.length ? 'Weitere L4 zuordnen …' : 'L4 zuordnen …'}</option>${kand.map(r => `<option value="${esc(r.id)}">${esc(r.id)}${keN(r.fn) ? ' (bisher ' + esc(keN(r.fn)) + ')' : ''} · ${esc(String(r.t || '').slice(0, 70))}</option>`).join('')}</select></div>`);
   if (d.wk && d.wk.fn.includes(f.name)) h.push(`<div class="fk-rahmen"><b>Wirkkette</b>betroffen ${d.wk.richtung === 'back' ? 'rückwärts' : 'vorwärts'} ab <code>${esc(d.wk.punkt || d.wk.groesse)}</code></div>`);
   /* Rahmen: Raster, Aufrufer, woher die Eingänge kommen, wohin die Ausgänge gehen */
   if (d.sp) {
@@ -2154,10 +2159,25 @@ function zFnKette(f){
       `<tr><td><code>${esc(m)}</code></td><td>${esc(f.id + ' · ' + f.name)}</td><td>${esc(f.einheit || '–')}</td><td>${esc(f.min || f.max ? (f.min || '…') + ' bis ' + (f.max || '…') : '–')}</td><td>${esc(f.raster || '–')}</td><td>${esc(f.ersatz || '–')}</td></tr>`).join('')}</table></details>`);
   }
   el.innerHTML = h.join(''); el.hidden = !h.length;
+  const zu = $('[data-ke-zu]', el); if (zu) zu.onchange = () => { if (!zu.value) return; if (anfFnZuordnen(d.iid, zu.value, f.name)) { toast(zu.value + ' → ' + f.name + '()'); zAlles(); speichern(); } };
+  $$('[data-ke-los]', el).forEach(b => b.onclick = () => { if (anfFnZuordnen(d.iid, b.dataset.keLos, '')) { toast('Zuordnung gelöst'); zAlles(); speichern(); } });
   $$('[data-ke-zeige]', el).forEach(b => b.onclick = () => { try { localStorage.setItem('wb-anf-zeige', JSON.stringify({ id:b.dataset.keZeige, auftrag:d.iid, zeit:Date.now() })); } catch (e) {} keOeffnen('anforderungsbuch', 'auftraege'); });
   $$('[data-ke-sp]', el).forEach(b => b.onclick = () => { const r = d.byId.get(b.dataset.keSp), l3 = r && d.byId.get(r.eltern);
     try { localStorage.setItem('sp-rq-zeige', JSON.stringify({ id:r.id, e:4, cl:r.cl || (l3 && l3.cl) || (spf && spf.cl) || '', fn:keN(r.fn), zeit:Date.now() })); localStorage.setItem('ap-tab', 'req'); } catch (e) {}
     keOeffnen('schaltplan', 'req'); });
+}
+function anfFnZuordnen(iid, id, fn){
+  /* Seit 21.12.2026: Funktions-Tag einer L4 setzen. Sofort in der Lesekopie, dauerhaft über den Eingang wb-anf-fn des Anforderungsbuchs. */
+  try {
+    const k = JSON.parse(localStorage.getItem('wb-anforderungsbuch-data') || 'null'), a = k && k.auftraege && k.auftraege[iid], r = a && (a.reqs || []).find(x => x.id === id);
+    if (!r) return false;
+    if (fn) r.fn = fn; else delete r.fn;
+    localStorage.setItem('wb-anforderungsbuch-data', JSON.stringify(k));
+    let l = []; try { l = JSON.parse(localStorage.getItem('wb-anf-fn') || '[]') || []; } catch (e) {}
+    l = l.filter(x => !(x.id === id && x.auftrag === iid)); l.push({ id, auftrag:iid, fn:fn || '', zeit:Date.now() });
+    localStorage.setItem('wb-anf-fn', JSON.stringify(l));
+    return true;
+  } catch (e) { return false; }
 }
 function keOeffnen(id, tab){
   if (window.parent && window.parent !== window) { try { window.parent.postMessage({ typ:'wb-oeffnen', id, tab }, location.origin); return; } catch (e) {} }
