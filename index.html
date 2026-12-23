@@ -132,9 +132,10 @@ html[data-theme="light"] .moon{display:none}
 body{overflow:auto;overflow-x:hidden}
 #main{position:relative;z-index:1;max-width:var(--max);margin:0 auto;
   padding:calc(78px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom))}
-#topbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:14px 2px 4px}
-#topbar h1{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.03em;font-weight:800;font-variation-settings:'wdth' 108}
-#topbar h1 em{font-style:italic;font-weight:700;background:linear-gradient(90deg,var(--em-1),var(--em-2) 55%,var(--em-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Name steht in der Kopfzeile: Titel nur noch für Vorleseprogramme */
+.nur-vorlesen{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#topbar{position:relative;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:14px 0 12px}
+#topbar .stand{margin:0 2px;flex:1 1 260px}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
 .tb-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:100px;border:1px solid var(--glass-edge);
@@ -246,7 +247,8 @@ table.pruef td.n{font-family:var(--mono)}
 .kante.neu{stroke:var(--teal);opacity:1}.kante.entfallen{stroke:var(--rot);stroke-dasharray:5 3;opacity:1}
 @media (max-width:860px){
   :root{--pad:14px}
-  .nav-tag,.clock,.hide-sm{display:none}
+  .brand b,.clock,.hide-sm{display:none}   /* am Handy zeigt die Kopfzeile den Werkzeugnamen */
+  .nav-tag{border:0;padding:0;margin:0;font:800 15px/1 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--text)}
   .werk{grid-template-columns:1fr}
   .seite{position:static;max-height:260px}
   .zwei{grid-template-columns:1fr}
@@ -537,10 +539,8 @@ WBAufbau({ id:'fe', flaeche:'#main', stufen:['#topbar', '#kette', '.seite', '.fn
 
 <main id="main">
   <section id="topbar">
-    <div>
-      <div class="eyebrow">SWE.3 · Feinentwurf</div>
-      <h1>Funktions<em>entwurf.</em></h1>
-    </div>
+    <h1 class="nur-vorlesen">Funktionsentwurf</h1>
+    <p class="stand" id="stand"></p>
     <div class="tb-r">
       <button class="btn" id="ladeA" type="button">Original laden</button>
       <button class="btn" id="ladeB" type="button">Änderung laden</button>
@@ -548,7 +548,6 @@ WBAufbau({ id:'fe', flaeche:'#main', stufen:['#topbar', '#kette', '.seite', '.fn
       <button class="btn haupt" id="dlPatch" type="button">Patch</button>
     </div>
   </section>
-  <p class="stand" id="stand"></p>
   <p class="stand auftrag" id="auftragZeile" hidden></p>
   <div class="kette" id="kette" hidden></div>
 
