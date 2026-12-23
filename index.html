@@ -19,7 +19,7 @@ button,[role="button"],select{min-height:24px}
 button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
-html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3261E;--over-text:#A23F1B}
 
 /* ── Im Arbeitsplatz ohne eigenen Hintergrund (seit 21.12.2026, Maik: „hat immer noch einen Rahmen“): Verlauf, Lichtfelder und Raster
    malt dort der Arbeitsplatz. Malt das Werkzeug sie selbst, zeichnet sich der Fensterrand als Rahmen ab. ── */
@@ -60,8 +60,8 @@ document.documentElement.setAttribute('data-theme',t);})();
   --teal-weak:color-mix(in srgb,var(--teal) 14%,transparent);
   --rot-weak:color-mix(in srgb,var(--rot) 15%,transparent);
   --glow-a:rgba(242,179,61,.10);--glow-t:rgba(99,217,196,.08);
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75);
-  --shadow-lg:0 30px 80px -30px rgba(0,0,0,.85);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14);
+  --shadow-lg:0 2px 5px rgba(0,0,0,.45),0 22px 44px -16px rgba(0,0,0,.8);
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --max:1240px;--pad:22px;
@@ -70,7 +70,7 @@ document.documentElement.setAttribute('data-theme',t);})();
 html[data-theme="light"]{
   color-scheme:light;
   --void:#EEF1F6;
-  --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+  --bg-grad:linear-gradient(165deg,#F4F7FD 0%,#E6EDFA 45%,#DCE6F7 75%,#EEF2FA 100%);
   --glass:rgba(255,255,255,.62);
   --glass-2:rgba(248,250,252,.90);
   --glass-edge:rgba(17,25,35,.10);
@@ -81,8 +81,8 @@ html[data-theme="light"]{
   --em-1:#C98A0C;--em-2:#E0A21F;--em-3:#2FA894;
   --rot:#D6442F;
   --glow-a:rgba(224,162,31,.13);--glow-t:rgba(47,168,148,.10);
-  --shadow:0 18px 40px -24px rgba(30,40,60,.30);
-  --shadow-lg:0 30px 70px -34px rgba(30,40,60,.42);
+  --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);--pd-flaeche:#FCFDFF;--pd-kante:#fff;
+  --shadow-lg:0 2px 5px rgba(38,56,112,.16),0 22px 40px -16px rgba(38,56,112,.40);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -132,9 +132,10 @@ html[data-theme="light"] .moon{display:none}
 body{overflow:auto;overflow-x:hidden}
 #main{position:relative;z-index:1;max-width:var(--max);margin:0 auto;
   padding:calc(78px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom))}
-#topbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:14px 2px 4px}
-#topbar h1{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.03em;font-weight:800;font-variation-settings:'wdth' 108}
-#topbar h1 em{font-style:italic;font-weight:700;background:linear-gradient(90deg,var(--em-1),var(--em-2) 55%,var(--em-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Name steht in der Kopfzeile: Titel nur noch für Vorleseprogramme */
+.nur-vorlesen{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#topbar{position:relative;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:14px 0 12px}
+#topbar .stand{margin:0 2px;flex:1 1 260px}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
 .tb-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:100px;border:1px solid var(--glass-edge);
@@ -147,8 +148,7 @@ body{overflow:auto;overflow-x:hidden}
 .feld{width:100%;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font:500 13px/1 var(--display);padding:0 10px}
 .feld:focus{outline:none;border-color:var(--line-hi)}
 .werk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
-.seite{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--glass);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.seite{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--pd-flaeche);box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow)}
 .haken{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);margin:9px 2px 6px}
 .fn-liste .datei{font:600 12px/1.3 var(--mono);letter-spacing:.06em;color:var(--text-3);margin:12px 4px 5px;word-break:break-all}
 .fn-liste button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;cursor:pointer;
@@ -161,7 +161,8 @@ body{overflow:auto;overflow-x:hidden}
 .mk.neu{color:var(--teal-text,var(--teal));border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
 .mk.ent{color:var(--rot);border-color:color-mix(in srgb,var(--rot) 45%,transparent)}
 /* Kette des Issues: L4, Rahmen, Datenblatt, Wirkkette (seit 20.12.2026) */
-.kette{margin:-6px 0 14px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.kette{margin:-6px 0 14px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--pd-flaeche);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow)}
+.kette[hidden]{display:none}
 .kette .z{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .kette .z>b:first-child{font:600 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);min-width:92px}
 .kette .warn{color:var(--amber-text,var(--amber))}
@@ -185,7 +186,7 @@ body{overflow:auto;overflow-x:hidden}
 .mk.l4{color:var(--info,#7FA9F5);border-color:color-mix(in srgb,var(--info,#7FA9F5) 45%,transparent)}
 .mk.wk{color:var(--text-2);border-style:dashed}
 .bk.l4 rect{stroke:var(--info,#7FA9F5)!important;stroke-width:2.6!important}
-.arbeit{min-width:0;padding:14px 16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.arbeit{min-width:0;padding:14px 16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--pd-flaeche);box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow)}
 .kopf{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .kopf h2{font:700 17px/1.2 var(--mono);word-break:break-all}
 .reiter{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2)}
@@ -205,6 +206,7 @@ body{overflow:auto;overflow-x:hidden}
 .aenderungen{margin-top:12px;display:grid;gap:6px}
 .aenderungen .z{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass-2)}
 .aenderungen .z b{font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;flex:none;width:76px}
+html[data-theme="light"] .aenderungen .z b[style*="--amber"]{color:var(--amber-text)!important}html[data-theme="light"] .aenderungen .z b[style*="--teal"]{color:var(--teal-text)!important}html[data-theme="light"] .aenderungen .z b[style*="--rot"]{color:var(--rot-text)!important}
 .aenderungen .z code{font-family:var(--mono);font-size:12px}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .code{width:100%;margin:0;min-height:260px;max-height:60vh;overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);
@@ -245,7 +247,8 @@ table.pruef td.n{font-family:var(--mono)}
 .kante.neu{stroke:var(--teal);opacity:1}.kante.entfallen{stroke:var(--rot);stroke-dasharray:5 3;opacity:1}
 @media (max-width:860px){
   :root{--pad:14px}
-  .nav-tag,.clock,.hide-sm{display:none}
+  .brand b,.clock,.hide-sm{display:none}   /* am Handy zeigt die Kopfzeile den Werkzeugnamen */
+  .nav-tag{border:0;padding:0;margin:0;font:800 15px/1 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--text)}
   .werk{grid-template-columns:1fr}
   .seite{position:static;max-height:260px}
   .zwei{grid-template-columns:1fr}
@@ -381,6 +384,137 @@ table.pruef td.n{font-family:var(--mono)}
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
+<script>
+/* ═══ WBHalten-Start ═══ Halten zum Bestätigen – gleich in allen Werkzeugen (seit 22.12.2026, Maik)
+   WBHalten(knopf, tun): 1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab und sagt es.
+   Ein Klick ohne Zeiger (Screenreader) fragt mit einem zweiten Auslösen nach. Mehrfach aufrufen schadet nicht.
+   WBHalten.in(bereich, auswahl, tun): dasselbe für Knöpfe, die immer wieder neu gezeichnet werden.
+   WBHalten.fragen({ titel, text, knoepfe:[{ text, wert, halten }] }): Dialog für große Folgen, liefert den Wert oder null. */
+function WBHalten(b, tun){
+  if (!b) return;
+  if (b._wbh) { b._wbh.tun = tun; return; }
+  const z = b._wbh = { tun };
+  let t = 0, zuletzt = 0, frage = 0;
+  WBHalten.stil();
+  const los = () => { frage = 0; WBHalten.hinweis(null); z.tun(b); };
+  const an = () => { if (t || b.disabled) return; b.classList.add('haelt'); t = setTimeout(() => { t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); los(); }, 1000); };
+  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); WBHalten.hinweis(b, '1 s gedrückt halten'); };
+  b.classList.add('halten');
+  b.addEventListener('pointerdown', e => { if (e.button === 0) { b.classList.add('halten'); an(); } });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, aus));
+  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) an(); });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aus(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
+    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); WBHalten.hinweis(b, 'Zum Bestätigen noch einmal'); } });
+}
+WBHalten.stil = () => { if (document.getElementById('wbh-stil')) return; const s = document.createElement('style'); s.id = 'wbh-stil';
+  s.textContent = ':where(.halten){position:relative}.halten{isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'
+    + '.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s ease}'
+    + '.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}'
+    + '.wbh-tipp,.wbh-dlg{--f:#17212E;--t:#EDF0F3;--t2:#A3AEBA;--l:rgba(255,255,255,.18);font-family:"Archivo","Helvetica Neue",Arial,sans-serif;color:var(--t);background:var(--f);border:1px solid var(--l)}'
+    + 'html[data-theme="light"] :is(.wbh-tipp,.wbh-dlg){--f:#FCFDFF;--t:#111923;--t2:#4A5563;--l:rgba(17,25,35,.16)}'
+    + '.wbh-tipp{position:fixed;inset:auto;margin:0;padding:6px 11px;border-radius:10px;font-size:13px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.2),0 14px 28px -12px rgba(0,0,0,.45)}'
+    + '.wbh-dlg{width:min(440px,calc(100vw - 32px));max-width:none;padding:20px;margin:auto;border-radius:18px;box-shadow:0 2px 5px rgba(0,0,0,.25),0 22px 44px -16px rgba(0,0,0,.6)}'
+    + '.wbh-dlg::backdrop{background:rgba(5,8,13,.55)}.wbh-dlg h2{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.01em;color:var(--t)}.wbh-dlg p{margin:0;font-size:14px;line-height:1.5;color:var(--t2);white-space:pre-line}'
+    + '.wbh-dlg div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}.wbh-dlg button{min-height:40px;padding:0 16px;border-radius:100px;border:1px solid var(--l);background:transparent;color:var(--t);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}'
+    + '.wbh-dlg button.rot{border-color:color-mix(in srgb,#E5484D 65%,transparent)}.wbh-dlg button:focus-visible{outline:2px solid #E0A21F;outline-offset:2px}';
+  document.head.appendChild(s); };
+WBHalten.hinweis = (b, text) => { let h = document.getElementById('wbh-tipp'); clearTimeout(WBHalten.hT);
+  if (!b) { if (h) h.remove(); return; }
+  if (h) h.remove();
+  h = document.createElement('div'); h.id = 'wbh-tipp'; h.className = 'wbh-tipp'; h.setAttribute('role', 'status');
+  (b.closest('dialog[open]') || document.body).appendChild(h); h.textContent = text;
+  if (h.showPopover) { h.popover = 'manual'; h.showPopover(); } else h.style.zIndex = 2147483600;
+  const r = b.getBoundingClientRect(), w = h.offsetWidth, o = r.top - h.offsetHeight - 6;
+  h.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; h.style.top = (o < 8 ? r.bottom + 6 : o) + 'px';
+  WBHalten.hT = setTimeout(() => h.remove(), 2500); };
+WBHalten.in = (bereich, auswahl, tun) => { if (!bereich) return;
+  const binden = e => { const b = e.target.closest && e.target.closest(auswahl); if (b && bereich.contains(b)) WBHalten(b, tun); };
+  ['pointerover', 'pointerdown', 'focusin', 'click'].forEach(x => bereich.addEventListener(x, binden, true)); };
+WBHalten.fragen = o => new Promise(fertig => { WBHalten.stil();
+  const d = document.createElement('dialog'), zu = w => { if (d.isConnected) { d.close(); d.remove(); } fertig(w); };
+  const h = document.createElement('h2'), p = document.createElement('p'), k = document.createElement('div');
+  d.className = 'wbh-dlg'; h.id = 'wbh-titel'; h.textContent = o.titel; p.textContent = o.text || ''; d.setAttribute('aria-labelledby', 'wbh-titel');
+  const nein = document.createElement('button'); nein.type = 'button'; nein.textContent = 'Abbrechen'; nein.onclick = () => zu(null); k.append(nein);
+  o.knoepfe.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.text; if (x.halten) { b.className = 'rot'; b.title = '1 s gedrückt halten'; WBHalten(b, () => zu(x.wert)); } else b.onclick = () => zu(x.wert); k.append(b); });
+  d.append(h, p, k); d.addEventListener('cancel', e => { e.preventDefault(); zu(null); }); d.addEventListener('keydown', e => e.stopPropagation());
+  document.body.appendChild(d); d.showModal(); nein.focus(); });
+/* ═══ WBHalten-Ende ═══ */
+/* ═══ WBAufbau-Start ═══ Ruhiger Aufbau und Bewegung – gleich in allen Werkzeugen (seit 23.12.2026, Maik; Regeln: Skill „usability“)
+   WBAufbau({ id, flaeche, stufen, balken, gleiten, menues, spaeter }) – im <head> aufrufen.
+   stufen: Auswahlen in der Reihenfolge des Erfassens, sie erscheinen nacheinander, einmal je Sitzung (sessionStorage wb-aufbau-<id>).
+   flaeche: bleibt leer, bis die Daten gezeichnet sind (höchstens 2,5 s). balken: wachsen von 0. spaeter: Ansicht kommt erst nach einer Eingabe.
+   gleiten: Umschalter, deren Markierung wandert. menues: Menüs, die aus ihrem Knopf wachsen.
+   Tippen oder eine Taste zeigt sofort alles; bei „Bewegung reduzieren“ geschieht nichts davon. */
+function WBAufbau(o){
+  const ruhe = matchMedia('(prefers-reduced-motion:reduce)'), html = document.documentElement, LS = 'wb-aufbau-' + o.id;
+  const EASE = 'cubic-bezier(.22,.61,.36,1)', $$ = s => s ? [...document.querySelectorAll(s)] : [];
+  const da = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const imBild = e => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; };
+  if (!Element.prototype.animate) return;
+
+  /* ── Aufbau ── */
+  let gesehen = true; try { gesehen = !!sessionStorage.getItem(LS); } catch (e) {}
+  if (!gesehen && !ruhe.matches) {
+    const stil = document.createElement('style'); stil.textContent = o.flaeche ? o.flaeche + '{opacity:0!important}' : ''; document.head.appendChild(stil);
+    let anis = [], io = null, sichtbar = !window.IntersectionObserver;
+    const zeigen = () => stil.remove();
+    const rein = (e, ms) => anis.push(e.animate([{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }], { duration:600, delay:ms, easing:EASE, fill:'backwards' }));
+    const wachsen = (e, ms) => { e.style.transformOrigin = 'left center'; anis.push(e.animate([{ scale:'0 1' }, { scale:'1 1' }], { duration:900, delay:ms, easing:EASE, fill:'backwards' })); };
+    const ende = () => { anis.forEach(a => { try { a.finish(); } catch (e) {} }); anis = []; if (io) io.disconnect(); io = null;
+      removeEventListener('pointerdown', ende, true); removeEventListener('keydown', ende, true); };
+    const los = () => {
+      try { sessionStorage.setItem(LS, '1'); } catch (e) {}
+      const alle = [...new Set(o.stufen.flatMap(s => $$(s).filter(da)))], jetzt = alle.filter(imBild), unten = alle.filter(e => !imBild(e));
+      const takt = Math.min(220, 2200 / Math.max(1, jetzt.length)), wann = new Map(jetzt.map((e, i) => [e, i * takt]));
+      jetzt.forEach((e, i) => rein(e, i * takt));
+      $$(o.balken).filter(b => da(b) && imBild(b)).forEach((b, i) => { const k = jetzt.find(e => e.contains(b)); wachsen(b, (k ? wann.get(k) : 0) + 200 + Math.min(i, 12) * 40); });
+      if (window.IntersectionObserver && unten.length) { io = new IntersectionObserver(es => es.filter(x => x.isIntersecting).forEach((x, i) => { io && io.unobserve(x.target); rein(x.target, i * 120); })); unten.forEach(e => io.observe(e)); }
+      zeigen(); addEventListener('pointerdown', ende, true); addEventListener('keydown', ende, true);
+    };
+    if (!sichtbar) { const s = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { sichtbar = true; s.disconnect(); } }); s.observe(html); }
+    let t0 = 0;
+    const warten = () => { const bereit = document.readyState === 'complete' && o.stufen.some(s => $$(s).some(da));
+      if (document.readyState === 'complete' && !t0) t0 = Date.now();
+      if (bereit && sichtbar) { setTimeout(los, 120); return; }
+      if (t0 && sichtbar && Date.now() - t0 > 2500) { zeigen(); if (!o.spaeter || Date.now() - t0 > 600000) return; }
+      setTimeout(warten, t0 && Date.now() - t0 > 2500 ? 300 : 60); };
+    if (o.spaeter) zeigen();
+    warten(); setTimeout(zeigen, 8000);
+  }
+
+  /* ── Markierung gleitet: ein Streifen wandert vom alten zum neuen Knopf und verschwindet wieder ── */
+  const AN = ':is(.an,.on,.active,.akt,[aria-pressed="true"],[aria-selected="true"])';
+  const gewaehlt = k => k && [...k.querySelectorAll('button' + AN + ',[role="tab"]' + AN)].find(da);
+  /* ── Menü wächst aus dem Knopf ── */
+  document.addEventListener('click', e => { if (ruhe.matches || !e.target.closest) return;
+    const k = o.gleiten && e.target.closest(o.gleiten), alt = gewaehlt(k), i = k ? $$(o.gleiten).indexOf(k) : -1;
+    const r0 = alt && alt.getBoundingClientRect(), farbe = alt && getComputedStyle(alt).backgroundColor, knopf = e.target.closest('button,summary,[role="button"]');
+    const offen = new Set($$(o.menues).filter(da));
+    setTimeout(() => requestAnimationFrame(() => {
+      if (r0) { const k2 = k.isConnected ? k : $$(o.gleiten)[i], neu = gewaehlt(k2);
+        if (neu) { const r1 = neu.getBoundingClientRect(), rk = k2.getBoundingClientRect(), cs = getComputedStyle(neu), ziel = cs.backgroundColor;
+          if (Math.abs(r1.left - r0.left) > 2 && Math.abs(r1.top - r0.top) < 2 && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ziel)) {
+            const p = document.createElement('i'), ks = getComputedStyle(k2); p.setAttribute('aria-hidden', 'true');
+            if (ks.position === 'static') { k2.style.position = 'relative'; }
+            k2.style.isolation = 'isolate';
+            p.style.cssText = `position:absolute;z-index:-1;pointer-events:none;margin:0;padding:0;border:0;border-radius:${cs.borderRadius};top:${r1.top - rk.top - k2.clientTop + k2.scrollTop}px;height:${r1.height}px;left:0;width:${r1.width}px;background:${ziel}`;
+            k2.appendChild(p);
+            const x = r => r.left - rk.left - k2.clientLeft + k2.scrollLeft, zeit = { duration:380, easing:EASE };
+            neu.animate([{ backgroundColor:'transparent' }, { backgroundColor:'transparent' }], { duration:380 });
+            p.animate([{ translate:x(r0) + 'px 0', width:r0.width + 'px', backgroundColor:farbe }, { translate:x(r1) + 'px 0', width:r1.width + 'px', backgroundColor:ziel }], zeit).finished.catch(() => {}).then(() => p.remove());
+          } } }
+      if (knopf) $$(o.menues).filter(m => da(m) && !offen.has(m)).forEach(m => { const a = knopf.getBoundingClientRect(), b = m.getBoundingClientRect();
+        m.style.transformOrigin = `${a.left + a.width / 2 - b.left}px ${a.top > b.top ? '100%' : '0'}`;
+        m.animate([{ opacity:0, scale:.85 }, { opacity:1, scale:1 }], { duration:280, easing:EASE }); });
+    }), 0);
+  }, true);
+}
+/* ═══ WBAufbau-Ende ═══ */
+WBAufbau({ id:'fe', flaeche:'#main', stufen:['#topbar', '#kette', '.seite', '.fn-liste > *', '.arbeit', '.arbeit .kopf', '#fnKette', '#bild', '#aenderungen > *'],
+  gleiten:'.reiter,.seg' });
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -405,10 +539,8 @@ table.pruef td.n{font-family:var(--mono)}
 
 <main id="main">
   <section id="topbar">
-    <div>
-      <div class="eyebrow">SWE.3 · Feinentwurf</div>
-      <h1>Funktions<em>entwurf.</em></h1>
-    </div>
+    <h1 class="nur-vorlesen">Funktionsentwurf</h1>
+    <p class="stand" id="stand"></p>
     <div class="tb-r">
       <button class="btn" id="ladeA" type="button">Original laden</button>
       <button class="btn" id="ladeB" type="button">Änderung laden</button>
@@ -416,7 +548,6 @@ table.pruef td.n{font-family:var(--mono)}
       <button class="btn haupt" id="dlPatch" type="button">Patch</button>
     </div>
   </section>
-  <p class="stand" id="stand"></p>
   <p class="stand auftrag" id="auftragZeile" hidden></p>
   <div class="kette" id="kette" hidden></div>
 
@@ -2116,7 +2247,8 @@ async function lesen(files){ const out = []; for (const f of files){ const n = f
 async function ladeA(files){
   const L = await lesen(files); if (!L.length){ toast('Keine C- oder PaVaSt-Dateien gefunden'); return; }
   if (S.beispiel) S = { a:[], b:[], wahl:null, beispiel:false };
-  if (geaenderteDateien().length && !confirm('Die Änderung enthält Bearbeitungen. Neues Original laden und die Änderung daraus neu anlegen?')) return;
+  const bearbeitet = geaenderteDateien().length;
+  if (bearbeitet && !await WBHalten.fragen({ titel:'Neues Original laden?', text:`Die Änderung enthält Bearbeitungen in ${bearbeitet} ${bearbeitet === 1 ? 'Datei' : 'Dateien'}. Sie gehen verloren, die Änderung wird aus dem neuen Original neu angelegt.`, knoepfe:[{ text:'Laden (halten)', wert:true, halten:true }] })) return;
   S.a = L; S.b = L.map(d => ({ name:d.name, text:d.text })); S.wahl = null; waehleErste(); speichern(); zAlles(); toast(L.length + ' Dateien als Original geladen');
 }
 async function ladeB(files){
